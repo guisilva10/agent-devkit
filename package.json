@@ -1,0 +1,16 @@
+{
+  "name": "agent-devkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mesma configuracao de agentes, skills, comandos, regras e hooks em Claude Code, Codex, Antigravity e VS Code.",
+  "type": "module",
+  "bin": { "devkit": "bin/devkit.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "install:devkit": "node bin/devkit.mjs install",
+    "status": "node bin/devkit.mjs status",
+    "doctor": "node bin/devkit.mjs doctor",
+    "test": "node test/smoke.mjs"
+  },
+  "files": ["bin", "src", "core"]
+}
