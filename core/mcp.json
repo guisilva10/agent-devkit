@@ -1,0 +1,17 @@
+{
+  "sequential-thinking": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+    "description": "Chain-of-thought para problemas complexos"
+  },
+  "playwright": {
+    "command": "npx",
+    "args": ["-y", "@playwright/mcp", "--browser", "chrome"],
+    "description": "Browser automation e testes E2E"
+  },
+  "context7": {
+    "command": "npx",
+    "args": ["-y", "@upstash/context7-mcp"],
+    "description": "Documentação atualizada de libs e frameworks"
+  }
+}
