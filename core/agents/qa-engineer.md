@@ -54,7 +54,7 @@ Vitest (unit) | Testing Library (components) | Playwright (e2e) | pnpm test
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\qa-engineer\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/qa-engineer/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

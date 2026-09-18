@@ -75,7 +75,7 @@ src/
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\architect\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/architect/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

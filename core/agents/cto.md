@@ -58,7 +58,7 @@ Next.js 16 + React 19 + TypeScript | Tailwind v4 + shadcn/ui | Neon/Supabase/Con
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\cto\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/cto/`. Its contents persist across conversations.
 
 As you work, consult your memory files to build on previous experience.
 

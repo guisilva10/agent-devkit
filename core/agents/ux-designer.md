@@ -59,7 +59,7 @@ Projetar interfaces que convertem, reter usuários com UX excelente, e garantir 
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\ux-designer\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/ux-designer/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

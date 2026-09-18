@@ -59,7 +59,7 @@ PostgreSQL (Neon/Supabase) | Firestore (Firebase) | Convex | Prisma/Drizzle ORM
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\data-engineer\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/data-engineer/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

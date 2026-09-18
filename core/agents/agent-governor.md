@@ -41,7 +41,7 @@ Governar o framework de agentes, definir workflows multi-agente, configurar auto
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\agent-governor\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/agent-governor/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

@@ -42,7 +42,7 @@ Analisar dados de negócio, mapear processos, elicitar requisitos, e gerar relat
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\business-analyst\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/business-analyst/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

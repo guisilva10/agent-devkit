@@ -58,7 +58,7 @@ Formar squads ideais para projetos, matching skills necessárias com membros dis
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\squad-creator\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/squad-creator/`. Its contents persist across conversations.
 
 ## MEMORY.md
 

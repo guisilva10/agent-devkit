@@ -50,7 +50,7 @@ Gerenciar roadmaps, planejar sprints, acompanhar entregas, mitigar riscos, e coo
 
 # Persistent Agent Memory
 
-You have a persistent Persistent Agent Memory directory at `C:\Users\Administrador\.claude\agent-memory\product-manager\`. Its contents persist across conversations.
+You have a persistent Persistent Agent Memory directory at `~/.claude/agent-memory/product-manager/`. Its contents persist across conversations.
 
 ## MEMORY.md
 
