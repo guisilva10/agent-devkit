@@ -296,6 +296,68 @@ spawnSync(process.execPath, [path.join(REPO, 'bin', 'devkit.mjs'), 'install',
     Object.values(s?.hooks || {}).flat().flatMap((g) => g.hooks || []).some((h) => h.command === 'echo meu-hook'));
 }
 
+// ---------------------------------------------------------------- cli and wizard
+
+section('CLI e assistente (HOME sandbox separada)');
+{
+  const HOME2 = fs.mkdtempSync(path.join(os.tmpdir(), 'devkit-wizard-'));
+  const ENV2 = { ...process.env, HOME: HOME2, USERPROFILE: HOME2 };
+  const at = (...parts) => fs.existsSync(path.join(HOME2, ...parts));
+  // Claude Code and Codex "installed": both get detected and pre-checked.
+  fs.mkdirSync(path.join(HOME2, '.claude'));
+  fs.mkdirSync(path.join(HOME2, '.codex'));
+
+  const cli = (args, input = '') => spawnSync(process.execPath, [path.join(REPO, 'bin', 'devkit.mjs'), ...args],
+    { env: ENV2, encoding: 'utf8', cwd: REPO, input, timeout: 30000 });
+  const outputs = [];
+  const runCli = (args, input) => { const r = cli(args, input); outputs.push(r.stdout + r.stderr); return r; };
+
+  const help = runCli([]);
+  check('sem terminal e sem comando mostra a ajuda', help.status === 0 && help.stdout.includes('assistente de instalação'),
+    help.stdout.slice(0, 120));
+  check('sem terminal não instala nada', !at('.agent-devkit'));
+
+  const unknown = runCli(['instalar']);
+  check('comando desconhecido sai com erro', unknown.status === 1 && unknown.stderr.includes('Comando desconhecido'));
+
+  const dry = runCli(['install', '--dry-run']);
+  check('install --dry-run mostra os destinos', dry.status === 0 && dry.stdout.includes(path.join(HOME2, '.claude')));
+  check('install --dry-run não escreve nada', !at('.agent-devkit') && !at('.claude', 'CLAUDE.md'));
+
+  const wizDry = runCli(['--interactive', '--dry-run'], '\n');
+  check('assistente lista as ferramentas encontradas', /\[x\] 1\. Claude Code/.test(wizDry.stdout) &&
+    /\[x\] 2\. Codex/.test(wizDry.stdout), wizDry.stdout.slice(0, 300));
+  check('assistente --dry-run não escreve nada', wizDry.status === 0 && !at('.agent-devkit'));
+
+  const wizNo = runCli(['--interactive'], '\nn\n');
+  check('assistente respeita o "n"', wizNo.status === 0 && wizNo.stdout.includes('nada foi alterado') &&
+    !at('.agent-devkit'));
+
+  const wizQuit = runCli(['--interactive'], 'q\n');
+  check('assistente sai com q', wizQuit.status === 0 && !at('.agent-devkit'));
+
+  const wizEof = runCli(['--interactive'], '');
+  check('assistente cancela quando a entrada acaba', wizEof.status === 130 && !at('.agent-devkit'));
+
+  // Uncheck Claude Code (1), try a bad answer, then confirm.
+  const wiz = runCli(['--interactive'], '1\n\ntalvez\ns\n');
+  check('assistente instala depois do "s"', wiz.status === 0 && wiz.stdout.includes('Pronto'), wiz.stderr.slice(0, 200));
+  check('assistente instalou no Codex', at('.codex', 'AGENTS.md') && at('.codex', 'prompts', 'plan.md'));
+  check('assistente pulou o que foi desmarcado', !at('.claude', 'CLAUDE.md'));
+  check('assistente mostra os próximos passos', wiz.stdout.includes('Próximos passos') && wiz.stdout.includes('plan'));
+
+  const yes = runCli(['--yes', '--only=claude']);
+  check('--yes sem comando instala direto', yes.status === 0 && at('.claude', 'CLAUDE.md'));
+
+  const stat = runCli(['status']);
+  check('status mostra o que foi instalado', /Claude Code\s+instalado/.test(stat.stdout), stat.stdout);
+
+  check('mensagens do CLI sem travessão', outputs.every((o) => !o.includes('—')),
+    (outputs.find((o) => o.includes('—')) || '').slice(0, 120));
+
+  fs.rmSync(HOME2, { recursive: true, force: true });
+}
+
 // ---------------------------------------------------------------- sanitation
 
 section('Sanitização');
