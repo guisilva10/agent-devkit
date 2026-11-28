@@ -358,6 +358,19 @@ section('CLI e assistente (HOME sandbox separada)');
   fs.rmSync(HOME2, { recursive: true, force: true });
 }
 
+section('Pacote (npx github:guisilva10/agent-devkit)');
+{
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const bins = Object.values(pkg.bin || {});
+  check('package.json tem um único bin', bins.length === 1, JSON.stringify(pkg.bin));
+  const binFile = path.join(REPO, bins[0] || 'missing');
+  check('bin existe e tem shebang do node', fs.existsSync(binFile) &&
+    fs.readFileSync(binFile, 'utf8').startsWith('#!/usr/bin/env node'));
+  check('files inclui bin, src e core', ['bin', 'src', 'core'].every((f) => (pkg.files || []).includes(f)));
+  check('zero dependências', !pkg.dependencies && !pkg.devDependencies);
+  check('sem script de prepare (npx via GitHub não roda build)', !pkg.scripts?.prepare);
+}
+
 // ---------------------------------------------------------------- sanitation
 
 section('Sanitização');
