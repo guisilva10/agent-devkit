@@ -371,6 +371,26 @@ section('Pacote (npx github:guisilva10/agent-devkit)');
   check('sem script de prepare (npx via GitHub não roda build)', !pkg.scripts?.prepare);
 }
 
+section('README');
+{
+  const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
+  check('README sem travessão', !/[—–]/.test(readme));
+  check('README sem URL placeholder', !readme.includes('<url-do-repo>'));
+  check('README tem o comando npx', readme.includes('npx github:guisilva10/agent-devkit'));
+  const core = path.join(REPO, 'core');
+  const agents = fs.readdirSync(path.join(core, 'agents')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const skills = fs.readdirSync(path.join(core, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const commands = fs.readdirSync(path.join(core, 'commands')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const missing = [
+    ...agents.filter((a) => !readme.includes('| `' + a + '` |')),
+    ...skills.filter((s) => !readme.includes('| `' + s + '` |')),
+    ...commands.filter((c) => !readme.includes('| `/' + c + '` |')),
+  ];
+  check('README lista todos os agentes, skills e comandos', missing.length === 0, 'faltando: ' + missing.join(', '));
+  const links = [...readme.matchAll(/\]\((docs\/[^)]+)\)/g)].map((m) => m[1]);
+  check('links para docs/ existem', links.length > 0 && links.every((l) => fs.existsSync(path.join(REPO, l))));
+}
+
 // ---------------------------------------------------------------- sanitation
 
 section('Sanitização');
