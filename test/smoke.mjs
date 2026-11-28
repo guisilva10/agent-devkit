@@ -82,6 +82,8 @@ check('~/.codex/AGENTS.md', has('.codex', 'AGENTS.md'));
 check('AGENTS.md carrega as regras', text('.codex', 'AGENTS.md').includes('<!-- rule: testing -->'));
 check('skills em ~/.agents/skills', has('.agents', 'skills', 'react-patterns', 'SKILL.md'));
 check('personas viraram skills', has('.agents', 'skills', 'role-code-reviewer', 'SKILL.md'));
+check('persona-skill leva a descrição real do agente',
+  !text('.agents', 'skills', 'role-code-reviewer', 'SKILL.md').includes('Persona de code-reviewer'));
 check('prompts (slash commands)', has('.codex', 'prompts', 'verify.md'));
 {
   const h = json('.codex', 'hooks.json');
@@ -118,6 +120,8 @@ section('VS Code (Copilot)');
 check('~/.copilot/AGENTS.md', has('.copilot', 'AGENTS.md'));
 check('instructions com applyTo', text('.copilot', 'instructions', 'typescript-react.instructions.md').includes('applyTo:'));
 check('prompt files', has('.copilot', 'prompts', 'verify.prompt.md'));
+check('prompt file com a descrição do comando',
+  text('.copilot', 'prompts', 'verify.prompt.md').includes('Verification loop'));
 check('custom agents', has('.copilot', 'agents', 'code-reviewer.agent.md'));
 check('skills/', has('.copilot', 'skills', 'react-patterns', 'SKILL.md'));
 check('hooks.json', has('.copilot', 'hooks.json'));
