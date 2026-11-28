@@ -9,6 +9,9 @@ const PLUGIN = path.join(CONFIG, 'plugins', 'agent-devkit');
 export const id = 'antigravity';
 export const label = 'Antigravity';
 
+/** Folders this adapter writes to, shown before installing. */
+export const where = [PLUGIN];
+
 /** Antigravity names its tools differently; hooks match on those names. */
 const TOOL_MATCHER = {
   Bash: 'run_command|run_terminal_command|shell',

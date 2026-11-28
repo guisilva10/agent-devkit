@@ -9,6 +9,9 @@ const DEVKIT_TAG = '.agent-devkit';
 export const id = 'claude';
 export const label = 'Claude Code';
 
+/** Folders this adapter writes to, shown before installing. */
+export const where = [ROOT];
+
 export function install({ mcp }) {
   ensureDir(ROOT);
   const done = [];

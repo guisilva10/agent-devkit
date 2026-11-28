@@ -15,6 +15,9 @@ const DEVKIT_TAG = '.agent-devkit';
 export const id = 'codex';
 export const label = 'Codex';
 
+/** Folders this adapter writes to, shown before installing. */
+export const where = [ROOT, SKILLS_ROOT];
+
 export function install({ mcp }) {
   ensureDir(ROOT);
   ensureDir(SKILLS_ROOT);
