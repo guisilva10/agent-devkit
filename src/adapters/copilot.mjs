@@ -10,6 +10,9 @@ const DEVKIT_TAG = '.agent-devkit';
 export const id = 'copilot';
 export const label = 'VS Code (GitHub Copilot)';
 
+/** Folders this adapter writes to, shown before installing. */
+export const where = [ROOT, path.join(vscodeUserDir(), 'mcp.json')];
+
 export function install({ mcp }) {
   ensureDir(ROOT);
   const done = [];
@@ -89,7 +92,7 @@ export function install({ mcp }) {
     writeJson(mcpPath, cfg);
     done.push('mcp.json do perfil VS Code (' + Object.keys(mcp).length + ' servers)');
   } else {
-    done.push('perfil VS Code não encontrado — MCP não configurado');
+    done.push('perfil do VS Code não encontrado, MCP não configurado');
   }
 
   return done;

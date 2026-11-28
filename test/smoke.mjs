@@ -82,6 +82,8 @@ check('~/.codex/AGENTS.md', has('.codex', 'AGENTS.md'));
 check('AGENTS.md carrega as regras', text('.codex', 'AGENTS.md').includes('<!-- rule: testing -->'));
 check('skills em ~/.agents/skills', has('.agents', 'skills', 'react-patterns', 'SKILL.md'));
 check('personas viraram skills', has('.agents', 'skills', 'role-code-reviewer', 'SKILL.md'));
+check('persona-skill leva a descrição real do agente',
+  !text('.agents', 'skills', 'role-code-reviewer', 'SKILL.md').includes('Persona de code-reviewer'));
 check('prompts (slash commands)', has('.codex', 'prompts', 'verify.md'));
 {
   const h = json('.codex', 'hooks.json');
@@ -118,6 +120,8 @@ section('VS Code (Copilot)');
 check('~/.copilot/AGENTS.md', has('.copilot', 'AGENTS.md'));
 check('instructions com applyTo', text('.copilot', 'instructions', 'typescript-react.instructions.md').includes('applyTo:'));
 check('prompt files', has('.copilot', 'prompts', 'verify.prompt.md'));
+check('prompt file com a descrição do comando',
+  text('.copilot', 'prompts', 'verify.prompt.md').includes('Verification loop'));
 check('custom agents', has('.copilot', 'agents', 'code-reviewer.agent.md'));
 check('skills/', has('.copilot', 'skills', 'react-patterns', 'SKILL.md'));
 check('hooks.json', has('.copilot', 'hooks.json'));
@@ -290,6 +294,102 @@ spawnSync(process.execPath, [path.join(REPO, 'bin', 'devkit.mjs'), 'install',
   check('hooks do devkit removidos do settings.json', left.length === 0, 'restaram ' + left.length);
   check('hook do usuário sobreviveu ao uninstall',
     Object.values(s?.hooks || {}).flat().flatMap((g) => g.hooks || []).some((h) => h.command === 'echo meu-hook'));
+}
+
+// ---------------------------------------------------------------- cli and wizard
+
+section('CLI e assistente (HOME sandbox separada)');
+{
+  const HOME2 = fs.mkdtempSync(path.join(os.tmpdir(), 'devkit-wizard-'));
+  const ENV2 = { ...process.env, HOME: HOME2, USERPROFILE: HOME2 };
+  const at = (...parts) => fs.existsSync(path.join(HOME2, ...parts));
+  // Claude Code and Codex "installed": both get detected and pre-checked.
+  fs.mkdirSync(path.join(HOME2, '.claude'));
+  fs.mkdirSync(path.join(HOME2, '.codex'));
+
+  const cli = (args, input = '') => spawnSync(process.execPath, [path.join(REPO, 'bin', 'devkit.mjs'), ...args],
+    { env: ENV2, encoding: 'utf8', cwd: REPO, input, timeout: 30000 });
+  const outputs = [];
+  const runCli = (args, input) => { const r = cli(args, input); outputs.push(r.stdout + r.stderr); return r; };
+
+  const help = runCli([]);
+  check('sem terminal e sem comando mostra a ajuda', help.status === 0 && help.stdout.includes('assistente de instalação'),
+    help.stdout.slice(0, 120));
+  check('sem terminal não instala nada', !at('.agent-devkit'));
+
+  const unknown = runCli(['instalar']);
+  check('comando desconhecido sai com erro', unknown.status === 1 && unknown.stderr.includes('Comando desconhecido'));
+
+  const dry = runCli(['install', '--dry-run']);
+  check('install --dry-run mostra os destinos', dry.status === 0 && dry.stdout.includes(path.join(HOME2, '.claude')));
+  check('install --dry-run não escreve nada', !at('.agent-devkit') && !at('.claude', 'CLAUDE.md'));
+
+  const wizDry = runCli(['--interactive', '--dry-run'], '\n');
+  check('assistente lista as ferramentas encontradas', /\[x\] 1\. Claude Code/.test(wizDry.stdout) &&
+    /\[x\] 2\. Codex/.test(wizDry.stdout), wizDry.stdout.slice(0, 300));
+  check('assistente --dry-run não escreve nada', wizDry.status === 0 && !at('.agent-devkit'));
+
+  const wizNo = runCli(['--interactive'], '\nn\n');
+  check('assistente respeita o "n"', wizNo.status === 0 && wizNo.stdout.includes('nada foi alterado') &&
+    !at('.agent-devkit'));
+
+  const wizQuit = runCli(['--interactive'], 'q\n');
+  check('assistente sai com q', wizQuit.status === 0 && !at('.agent-devkit'));
+
+  const wizEof = runCli(['--interactive'], '');
+  check('assistente cancela quando a entrada acaba', wizEof.status === 130 && !at('.agent-devkit'));
+
+  // Uncheck Claude Code (1), try a bad answer, then confirm.
+  const wiz = runCli(['--interactive'], '1\n\ntalvez\ns\n');
+  check('assistente instala depois do "s"', wiz.status === 0 && wiz.stdout.includes('Pronto'), wiz.stderr.slice(0, 200));
+  check('assistente instalou no Codex', at('.codex', 'AGENTS.md') && at('.codex', 'prompts', 'plan.md'));
+  check('assistente pulou o que foi desmarcado', !at('.claude', 'CLAUDE.md'));
+  check('assistente mostra os próximos passos', wiz.stdout.includes('Próximos passos') && wiz.stdout.includes('plan'));
+
+  const yes = runCli(['--yes', '--only=claude']);
+  check('--yes sem comando instala direto', yes.status === 0 && at('.claude', 'CLAUDE.md'));
+
+  const stat = runCli(['status']);
+  check('status mostra o que foi instalado', /Claude Code\s+instalado/.test(stat.stdout), stat.stdout);
+
+  check('mensagens do CLI sem travessão', outputs.every((o) => !o.includes('—')),
+    (outputs.find((o) => o.includes('—')) || '').slice(0, 120));
+  check('sem cores quando a saída não é um terminal', outputs.every((o) => !o.includes('\x1b[')));
+
+  fs.rmSync(HOME2, { recursive: true, force: true });
+}
+
+section('Pacote (npx github:guisilva10/agent-devkit)');
+{
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const bins = Object.values(pkg.bin || {});
+  check('package.json tem um único bin', bins.length === 1, JSON.stringify(pkg.bin));
+  const binFile = path.join(REPO, bins[0] || 'missing');
+  check('bin existe e tem shebang do node', fs.existsSync(binFile) &&
+    fs.readFileSync(binFile, 'utf8').startsWith('#!/usr/bin/env node'));
+  check('files inclui bin, src e core', ['bin', 'src', 'core'].every((f) => (pkg.files || []).includes(f)));
+  check('zero dependências', !pkg.dependencies && !pkg.devDependencies);
+  check('sem script de prepare (npx via GitHub não roda build)', !pkg.scripts?.prepare);
+}
+
+section('README');
+{
+  const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
+  check('README sem travessão', !/[—–]/.test(readme));
+  check('README sem URL placeholder', !readme.includes('<url-do-repo>'));
+  check('README tem o comando npx', readme.includes('npx github:guisilva10/agent-devkit'));
+  const core = path.join(REPO, 'core');
+  const agents = fs.readdirSync(path.join(core, 'agents')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const skills = fs.readdirSync(path.join(core, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const commands = fs.readdirSync(path.join(core, 'commands')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const missing = [
+    ...agents.filter((a) => !readme.includes('| `' + a + '` |')),
+    ...skills.filter((s) => !readme.includes('| `' + s + '` |')),
+    ...commands.filter((c) => !readme.includes('| `/' + c + '` |')),
+  ];
+  check('README lista todos os agentes, skills e comandos', missing.length === 0, 'faltando: ' + missing.join(', '));
+  const links = [...readme.matchAll(/\]\((docs\/[^)]+)\)/g)].map((m) => m[1]);
+  check('links para docs/ existem', links.length > 0 && links.every((l) => fs.existsSync(path.join(REPO, l))));
 }
 
 // ---------------------------------------------------------------- sanitation

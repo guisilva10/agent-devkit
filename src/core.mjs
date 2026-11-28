@@ -30,6 +30,8 @@ export function inventory() {
 
 /** Strip YAML frontmatter, returning { meta, body }. */
 export function splitFrontmatter(text) {
+  // Git for Windows checks files out with CRLF by default; parse them the same way.
+  text = String(text).replace(/\r\n/g, '\n');
   if (!text.startsWith('---')) return { meta: {}, body: text };
   const end = text.indexOf('\n---', 3);
   if (end === -1) return { meta: {}, body: text };
