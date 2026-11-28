@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { DEVKIT_HOME, log, readJson } from './util.mjs';
+import { DEVKIT_HOME, color, log, readJson, symbols } from './util.mjs';
 import { detectAll } from './detect.mjs';
 import { REPO_ROOT, inventory, paths, stageDevkitHome } from './core.mjs';
 
@@ -14,11 +14,8 @@ export const IDS = Object.keys(ADAPTERS);
 export const REPO_URL = 'https://github.com/guisilva10/agent-devkit';
 const NPX = 'npx github:guisilva10/agent-devkit';
 
-const green = (s) => '\x1b[32m' + s + '\x1b[0m';
-const red = (s) => '\x1b[31m' + s + '\x1b[0m';
-const yellow = (s) => '\x1b[33m' + s + '\x1b[0m';
-export const bold = (s) => '\x1b[1m' + s + '\x1b[0m';
-export const dim = (s) => '\x1b[2m' + s + '\x1b[0m';
+const { green, red, yellow } = color;
+export const { bold, dim } = color;
 
 /** How the user should call us again: the npx line, or the local script. */
 export function runCommand() {
@@ -156,7 +153,7 @@ export function cmdStatus() {
   for (const h of detectAll()) {
     const adapter = ADAPTERS[h.id];
     const s = h.present ? adapter.status() : null;
-    const mark = !h.present ? '  ' : s.installed ? green('✓') + ' ' : yellow('!') + ' ';
+    const mark = !h.present ? '  ' : s.installed ? green(symbols.ok) + ' ' : yellow('!') + ' ';
     const detail = !h.present
       ? 'não encontrado'
       : s.installed
@@ -184,14 +181,14 @@ export function cmdDoctor() {
   log.plain('');
   const node = process.versions.node;
   const major = Number(node.split('.')[0]);
-  log.plain((major >= 18 ? green('✓') : red('✗')) + ' Node ' + node + (major >= 18 ? '' : ' (precisa ser 18 ou mais novo)'));
+  log.plain((major >= 18 ? green(symbols.ok) : red(symbols.err)) + ' Node ' + node + (major >= 18 ? '' : ' (precisa ser 18 ou mais novo)'));
 
   const inv = inventory();
   const empty = Object.entries(inv).filter(([, v]) => !v.length).map(([k]) => k);
-  log.plain((empty.length ? red('✗') : green('✓')) + ' Conteúdo do kit' + (empty.length ? ': faltando ' + empty.join(', ') : ''));
+  log.plain((empty.length ? red(symbols.err) : green(symbols.ok)) + ' Conteúdo do kit' + (empty.length ? ': faltando ' + empty.join(', ') : ''));
 
   for (const h of detectAll()) {
-    log.plain((h.present ? green('✓') : ' ') + ' ' + h.label + ' em ' + h.home + (h.present ? '' : ' (não encontrado)'));
+    log.plain((h.present ? green(symbols.ok) : ' ') + ' ' + h.label + ' em ' + h.home + (h.present ? '' : ' (não encontrado)'));
   }
   log.plain('');
 }

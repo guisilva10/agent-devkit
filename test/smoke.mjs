@@ -354,6 +354,7 @@ section('CLI e assistente (HOME sandbox separada)');
 
   check('mensagens do CLI sem travessão', outputs.every((o) => !o.includes('—')),
     (outputs.find((o) => o.includes('—')) || '').slice(0, 120));
+  check('sem cores quando a saída não é um terminal', outputs.every((o) => !o.includes('\x1b[')));
 
   fs.rmSync(HOME2, { recursive: true, force: true });
 }

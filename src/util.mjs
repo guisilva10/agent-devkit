@@ -13,11 +13,29 @@ export const MARK_END = '# <<< agent-devkit (managed) <<<';
 let quiet = false;
 export function setQuiet(v) { quiet = v; }
 
+/**
+ * The classic Windows console font has no ✓/✗ glyphs (they show up as boxes);
+ * Windows Terminal and the VS Code terminal do. Same rule as log-symbols.
+ */
+const unicode = process.platform !== 'win32' ||
+  Boolean(process.env.WT_SESSION || process.env.TERM_PROGRAM === 'vscode' ||
+    process.env.TERM === 'xterm-256color' || process.env.TERM === 'alacritty');
+
+export const symbols = unicode ? { ok: '✓', err: '✗' } : { ok: '√', err: '×' };
+
+/** Colors only on a real terminal, and never when NO_COLOR is set. */
+const useColor = Boolean(process.stdout.isTTY) && !('NO_COLOR' in process.env);
+const paint = (code) => (s) => (useColor ? '\x1b[' + code + 'm' + s + '\x1b[0m' : s);
+
+export const color = {
+  red: paint(31), green: paint(32), yellow: paint(33), cyan: paint(36), bold: paint(1), dim: paint(2),
+};
+
 export const log = {
-  step: (m) => !quiet && console.log('\x1b[36m•\x1b[0m ' + m),
-  ok: (m) => !quiet && console.log('\x1b[32m✓\x1b[0m ' + m),
-  warn: (m) => !quiet && console.log('\x1b[33m!\x1b[0m ' + m),
-  err: (m) => console.error('\x1b[31m✗\x1b[0m ' + m),
+  step: (m) => !quiet && console.log(color.cyan('•') + ' ' + m),
+  ok: (m) => !quiet && console.log(color.green(symbols.ok) + ' ' + m),
+  warn: (m) => !quiet && console.log(color.yellow('!') + ' ' + m),
+  err: (m) => console.error(color.red(symbols.err) + ' ' + m),
   plain: (m) => !quiet && console.log(m),
 };
 
